@@ -1,0 +1,46 @@
+OVERVIEW
+========
+Filters are implemented using block-based processing so the algorithms can be 
+easily ported to real-time systems.
+
+1. Moving Average (MA) Filter
+-----------------------------
+The MA filter is versatile and supports two modes depending on the window size:
+- Baseline Wandering Removal: Use a large WindowSize (> 0.5 seconds) to estimate 
+  low-frequency baseline drift. In this case, the MA output is subtracted from 
+  the input signal to remove DC/baseline drift.
+- Signal Smoothing: Use the same implementation with a smaller WindowSize to 
+  attenuate high-frequency noise. In this case, the MA filter output is used 
+  directly.
+
+2. FIR Cutoff Frequency Normalization
+-------------------------------------
+The FIR CutoffFreq must be normalized by dividing by the Nyquist rate (fs / 2) 
+before filter design.
+Example:
+    par_fir1.CutoffFreq = par_fir1.CutoffFreq / (obj.system.fs / 2);
+
+3. Savitzky-Golay Coefficient Computation & Filtering
+----------------------------------------------------
+Savitzky-Golay filter coefficients are computed via a local polynomial 
+least-squares fit using a Vandermonde matrix, allowing standard FIR filtering 
+via MATLAB's filter() function:
+
+- Define symmetric integer indices k = [-m ... 0 ... m] around the window center, 
+  where m = (FrameLen - 1) / 2.
+- Build the (FrameLen x (PolyOrder + 1)) Vandermonde matrix V with entries 
+  k .^ (0:PolyOrder) and compute its pseudoinverse pinv(V) = (V^T * V)^(-1) * V^T.
+- Extract the first row of pinv(V), which evaluates the fitted polynomial at 
+  the center index k = 0 (intercept c_0), giving the fixed FIR smoothing weights:
+
+    m = (params.FrameLen - 1) / 2;
+    k = (-m:m)';
+    pinv_V = pinv(k .^ (0:params.PolyOrder));
+    obj.coeffs = pinv_V(1, :);
+
+4. Frame Size Selection
+-----------------------
+For real-time implementations, use a smaller frame_size to keep latency low. 
+However, because very small frame sizes introduce significant function-call 
+overhead, select a frame_size large enough to maintain processing efficiency.
+

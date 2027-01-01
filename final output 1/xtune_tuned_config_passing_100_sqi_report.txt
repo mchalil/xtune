@@ -1,0 +1,18 @@
+[16:45:19] [INFO] Source: MITDB 100 | Fs=360 Hz | N=36000
+[16:45:19] [INFO] Category: Normal Sinus Rhythm (Clean Baseline)
+[16:45:19] [INFO] Noise (From JSON): DC=0.00mV | Wander=0.27mV@0.30Hz | Hum=0.41mV@60Hz | AWGN=0.117mV
+[16:45:19] [INFO] Pipeline Mode: series | Stages: 3
+[16:45:19] [INFO]   Stage 1: MA_Baseline    [ENABLED]
+[16:45:19] [INFO]   Stage 2: FIR_Notch      [ENABLED]
+[16:45:19] [INFO]   Stage 3: SGol_Smooth    [ENABLED]
+[16:45:19] [EVAL] Metric     Orig    Noisy    Filt
+[16:45:19] [EVAL] --------------------------------
+[16:45:19] [EVAL] mSQI (%)   60.1%    20.6%    67.7%
+[16:45:19] [EVAL] bSQI      0.992    0.992    0.992
+[16:45:19] [EVAL] ModSpec   0.469    0.177    0.547
+[16:45:19] [EVAL] basSQI    0.912    0.439    0.996
+[16:45:19] [EVAL] pliSQI    0.326    0.000    0.414
+[16:45:19] [EVAL] pSQI      0.507    0.112    0.605
+[16:45:19] [EVAL] Kurtosis  29.84     3.40    23.12
+[16:45:19] [EVAL] Thresholds: mSQI>=0.20 | bSQI>=0.60 -> PASS (Above Thresholds)
+[16:45:19] [EVAL] Gain vs Noisy: mSQI +47.1% | bSQI +0.00 | SNR: +0.8 dB
